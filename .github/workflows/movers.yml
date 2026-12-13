@@ -1,0 +1,13 @@
+name: Top movers
+on:
+  schedule:
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+jobs:
+  movers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python movers.py
+        env:
+          NEWS_WEBHOOK: ${{ secrets.NEWS_WEBHOOK }}
