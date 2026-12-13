@@ -1,0 +1,13 @@
+name: High impact news alerts
+on:
+  schedule:
+    - cron: "*/15 2-20 * * 1-5"
+  workflow_dispatch:
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python post_news.py alert
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
