@@ -1,0 +1,14 @@
+name: Daily lesson
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+jobs:
+  lesson:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python lesson.py
+        env:
+          LESSON_WEBHOOK: ${{ secrets.LESSON_WEBHOOK }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
