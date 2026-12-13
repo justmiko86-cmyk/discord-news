@@ -1,0 +1,14 @@
+name: Daily verse
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+jobs:
+  verse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python verse.py
+        env:
+          BIBLE_WEBHOOK: ${{ secrets.BIBLE_WEBHOOK }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
