@@ -4,9 +4,9 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 FEEDS = {
-    "CoinDesk": ("🪙", "https://www.coindesk.com/arc/outboundfeeds/rss/"),
     "Cointelegraph": ("🪙", "https://cointelegraph.com/rss"),
-    "FXStreet": ("💱", "https://www.fxstreet.com/rss/news"),
+    "Decrypt": ("🪙", "https://decrypt.co/feed"),
+    "ForexLive": ("💱", "https://www.forexlive.com/feed/news"),
     "CNBC Markets": ("📈", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"),
     "MarketWatch": ("🌍", "https://feeds.content.dowjones.io/public/rss/mw_topstories"),
 }
@@ -15,7 +15,9 @@ MAX_PER_FEED = 3
 
 def get(url, data=None):
     req = urllib.request.Request(url, data=data, headers={
-        "User-Agent": "Mozilla/5.0", "Content-Type": "application/json"})
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                      "(KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+        "Content-Type": "application/json"})
     return urllib.request.urlopen(req, timeout=30).read()
 
 def fresh_items(name, xml_bytes, cutoff):
@@ -32,7 +34,8 @@ def fresh_items(name, xml_bytes, cutoff):
     return sorted(out)[-MAX_PER_FEED:]
 
 def main():
-    cutoff = datetime.now(timezone.utc) - timedelta(minutes=WINDOW_MIN)
+    window = 180 if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" else WINDOW_MIN
+    cutoff = datetime.now(timezone.utc) - timedelta(minutes=window)
     items = []
     for name, (icon, url) in FEEDS.items():
         try:
