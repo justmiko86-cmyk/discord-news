@@ -1,4 +1,4 @@
-import json, os, urllib.request
+import json, os, re, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -20,6 +20,24 @@ def get(url, data=None):
         "Content-Type": "application/json"})
     return urllib.request.urlopen(req, timeout=30).read()
 
+MEDIA = "{http://search.yahoo.com/mrss/}"
+IMG = re.compile(r'<img[^>]+src=["\']([^"\']+)', re.I)
+
+def find_image(it):
+    for tag in ("content", "thumbnail"):
+        for m in it.iter(MEDIA + tag):
+            u = m.get("url", "")
+            if u.startswith("http") and (m.get("medium", "image") == "image" or tag == "thumbnail"):
+                return u
+    enc = it.find("enclosure")
+    if enc is not None and (enc.get("type", "").startswith("image") or
+                            re.search(r"\.(jpe?g|png|webp)", enc.get("url", ""), re.I)):
+        return enc.get("url")
+    html = (it.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or
+            it.findtext("description") or "")
+    m = IMG.search(html)
+    return m.group(1) if m and m.group(1).startswith("http") else None
+
 def fresh_items(name, xml_bytes, cutoff):
     out = []
     for it in ET.fromstring(xml_bytes).iter("item"):
@@ -30,7 +48,8 @@ def fresh_items(name, xml_bytes, cutoff):
         except Exception:
             continue
         if t >= cutoff:
-            out.append((t, name, it.findtext("title", "").strip(), it.findtext("link", "").strip()))
+            out.append((t, name, it.findtext("title", "").strip(),
+                        it.findtext("link", "").strip(), find_image(it)))
     return sorted(out)[-MAX_PER_FEED:]
 
 def main():
@@ -43,10 +62,12 @@ def main():
         except Exception as ex:
             print(name, "error:", ex)
     items.sort()
-    for t, name, title, link in items:
+    for t, name, title, link, img in items:
         icon = FEEDS[name][0]
         embed = {"title": f"{icon} {title}"[:250], "url": link, "color": 0xF7931A,
                  "footer": {"text": f"{name} • Market News"}}
+        if img:
+            embed["image"] = {"url": img}
         get(os.environ["NEWS_WEBHOOK"], json.dumps({"embeds": [embed]}).encode())
     print("Posted", len(items), "stories")
 
