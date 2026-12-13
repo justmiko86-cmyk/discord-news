@@ -1,0 +1,13 @@
+name: Market news
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python crypto_news.py
+        env:
+          NEWS_WEBHOOK: ${{ secrets.NEWS_WEBHOOK }}
