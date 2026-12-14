@@ -1,0 +1,13 @@
+name: Journal prompt
+on:
+  schedule:
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+jobs:
+  journal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python journal.py
+        env:
+          JOURNAL_WEBHOOK: ${{ secrets.JOURNAL_WEBHOOK }}
