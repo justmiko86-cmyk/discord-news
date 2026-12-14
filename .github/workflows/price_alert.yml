@@ -1,0 +1,13 @@
+name: Price alerts
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python price_alert.py
+        env:
+          NEWS_WEBHOOK: ${{ secrets.NEWS_WEBHOOK }}
