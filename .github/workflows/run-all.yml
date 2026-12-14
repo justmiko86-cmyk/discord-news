@@ -1,0 +1,16 @@
+name: Run everything
+on:
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  all:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start every workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for w in daily.yml alerts.yml crypto.yml week.yml lesson.yml verse.yml movers.yml; do
+            gh workflow run "$w" --repo "${{ github.repository }}" || echo "could not start $w"
+          done
